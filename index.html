@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Offer Calculator</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the teal theme, accent color, font, and gradients */
+        :root {
+            --color-primary: #0e7490; /* Tailwind cyan-700 */
+            --color-accent: #f97316;  /* Tailwind orange-500 for a pop */
+            --color-light-bg: #f0f9ff; /* Tailwind blue-50 for a very light blue */
+            --color-dark-text: #1f2937; /* Tailwind gray-800 */
+            --color-subtle-text: #6b7280; /* Tailwind gray-500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to bottom right, var(--color-light-bg), #e0f2fe); /* Light blue gradient */
+            color: var(--color-dark-text);
+        }
+        .bg-primary { background-color: var(--color-primary); }
+        .text-primary { color: var(--color-primary); }
+        .border-primary { border-color: var(--color-primary); }
+        .bg-accent { background-color: var(--color-accent); }
+        .text-accent { color: var(--color-accent); }
+
+        /* Custom input styling for amendable fields */
+        .input-style {
+            padding: 0.75rem 1.25rem; /* Increased padding */
+            border-radius: 0.75rem; /* More rounded */
+            border: 1px solid #d1d5db; /* Gray-300 */
+            transition: all 0.3s ease-in-out;
+            text-align: right;
+            background-color: #ffffff; /* Ensure white background for inputs */
+            font-weight: 500; /* Medium weight for input text */
+        }
+        .input-style:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.3); /* Softer, wider ring */
+            outline: none;
+        }
+
+        /* Read-only fields for rates */
+        .readonly-input {
+            width: 100%;
+            text-align: right;
+            padding: 0.75rem 1.25rem;
+            background-color: #e2e8f0; /* Slate-200 */
+            border-radius: 0.75rem;
+            font-weight: 600; /* Semibold for rates */
+            color: var(--color-primary);
+            border: none;
+            appearance: none;
+        }
+
+        /* Table specific styles */
+        .results-table th {
+            font-weight: 600; /* Semibold for table headers */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .results-table tbody tr:nth-child(even) {
+            background-color: #f8fafc; /* Lighter background for even rows */
+        }
+        .results-table td {
+            padding: 1rem 1.25rem;
+        }
+
+        /* Hero section specific styles */
+        .hero-section {
+            background: linear-gradient(to right, var(--color-primary), #14b8a6); /* Teal to Cyan gradient */
+            color: white;
+            padding: 4rem 2rem;
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center; /* Center content when no image */
+            flex-wrap: wrap;
+        }
+        .hero-section h1 {
+            font-size: 3rem; /* Larger heading */
+            line-height: 1.2;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        .hero-section p {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            max-width: 700px; /* Increased max-width for text since image is gone */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Card general styling */
+        .main-card {
+            background-color: #ffffff;
+            padding: 2.5rem; /* Increased padding */
+            border-radius: 1.5rem; /* More rounded corners */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08); /* Stronger, softer shadow */
+            border: 1px solid #e2e8f0; /* Subtle border */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start justify-center p-4 sm:p-8">
+
+    <div class="w-full max-w-6xl space-y-10">
+        <!-- Hero Section --><div class="hero-section text-center">
+            <div class="flex-1 min-w-0 px-4">
+                <h1 class="text-white text-5xl font-extrabold leading-tight">Your Global Offer in an Instant</h1>
+                <p class="text-white mt-4 text-lg">
+                    Effortlessly estimate compensation across multiple currencies with live exchange rates.
+                </p>
+            </div>
+            <!-- Removed: <img src="https://via.placeholder.com/150/ffffff/0e7490?text=🌍" alt="Global Calculator Icon" class="hero-image mx-auto sm:mx-0 mt-6 sm:mt-0"> --></div>
+
+        <!-- Main Card Container --><div class="main-card space-y-10">
+            
+            <!-- Input Panel (OTE, Variable, Exchange Rates) --><div class="grid md:grid-cols-3 gap-8 border-b pb-8 border-gray-200">
+                
+                <!-- OTE and Variable Inputs (Amendable) --><div class="md:col-span-2 space-y-6">
+                    <h2 class="text-3xl font-bold text-primary mb-4">Target Inputs</h2>
+                    
+                    <div>
+                        <label for="oteBudget" class="block text-base font-medium text-gray-700 mb-2">OTE Budget (On-Target Earnings) <span class="text-gray-500 font-normal">$USD</span></label>
+                        <input type="number" id="oteBudget" value="150000"
+                            class="input-style w-full" placeholder="e.g., 150000">
+                    </div>
+
+                    <div>
+                        <label for="variablePercent" class="block text-base font-medium text-gray-700 mb-2">Variable % of Base Salary</label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="variablePercent" value="20"
+                                class="input-style w-full pr-14" placeholder="e.g., 20">
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                <span class="text-gray-500 text-lg">%</span> <!-- Removed font-semibold here --></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exchange Rate Inputs (Read-Only, "Live" Data) --><div class="space-y-6">
+                    <h2 class="text-3xl font-bold text-primary mb-4">Live Exchange Rates</h2>
+                    <p id="rateLoading" class="text-base text-gray-500 flex items-center">
+                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Loading live rates...
+                    </p>
+                    
+                    <div id="rateInputs" class="space-y-4 hidden">
+                        <div>
+                            <label for="rateGBP" class="block text-sm font-medium text-gray-700 mb-1">1 USD = GBP</label>
+                            <input type="text" id="rateGBP" value="N/A" readonly
+                                class="readonly-input">
+                        </div>
+                        <div>
+                            <label for="ratePLN" class="block text-sm font-medium text-gray-700 mb-1">1 USD = PLN</label>
+                            <input type="text" id="ratePLN" value="N/A" readonly
+                                class="readonly-input">
+                        </div>
+                        <div>
+                            <label for="rateMXN" class="block text-sm font-medium text-gray-700 mb-1">1 USD = MXN</label>
+                            <input type="text" id="rateMXN" value="N/A" readonly
+                                class="readonly-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Table --><div>
+                <h2 class="text-3xl font-bold text-primary mb-6">Estimated Compensation Breakdown</h2>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-300 rounded-lg shadow-xl results-table">
+                        <!-- Header --><thead class="bg-primary text-white">
+                            <tr>
+                                <th scope="col" class="py-4 pl-6 pr-3 text-left text-sm font-semibold rounded-tl-lg">Currency</th>
+                                <th scope="col" class="px-3 py-4 text-right text-sm font-semibold hidden sm:table-cell">Rate</th>
+                                <th scope="col" class="px-3 py-4 text-right text-sm font-semibold">Annual Base Salary</th>
+                                <th scope="col" class="px-3 py-4 text-right text-sm font-semibold">Annual Bonus/Comm.</th>
+                                <th scope="col" class="py-4 pl-3 pr-6 text-right text-sm font-semibold rounded-tr-lg">Total Comp</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            <!-- USD Row --><tr class="bg-gray-50">
+                                <td class="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-bold text-gray-900 rounded-bl-lg">USD</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right hidden sm:table-cell">1</td>
+                                <td id="USDBase" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="USDVariable" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="USDTotal" class="whitespace-nowrap py-4 pl-3 pr-6 text-sm font-bold text-accent text-right rounded-br-lg">0</td>
+                            </tr>
+                            <!-- GBP Row --><tr>
+                                <td class="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-bold text-gray-900">GBP</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right hidden sm:table-cell" id="GBP_rate_display">N/A</td>
+                                <td id="GBPBase" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="GBPVariable" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="GBPTotal" class="whitespace-nowrap py-4 pl-3 pr-6 text-sm font-bold text-accent text-right">0</td>
+                            </tr>
+                            <!-- PLN Row --><tr class="bg-gray-50">
+                                <td class="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-bold text-gray-900">PLN</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right hidden sm:table-cell" id="PLN_rate_display">N/A</td>
+                                <td id="PLNBase" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="PLNVariable" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="PLNTotal" class="whitespace-nowrap py-4 pl-3 pr-6 text-sm font-bold text-accent text-right">0</td>
+                            </tr>
+                            <!-- MXN Row --><tr>
+                                <td class="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-bold text-gray-900">MXN</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right hidden sm:table-cell" id="MXN_rate_display">N/A</td>
+                                <td id="MXNBase" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="MXNVariable" class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">0</td>
+                                <td id="MXNTotal" class="whitespace-nowrap py-4 pl-3 pr-6 text-sm font-bold text-accent text-right">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="mt-8 text-sm text-subtle-text text-center">
+                    Note: All figures are annual estimates and rounded to the nearest whole number. The Total Comp should equal the OTE Budget times the exchange rate. Exchange rates are indicative and subject to change.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set the currency codes for formatting
+        const currencyMap = {
+            USD: 'USD',
+            GBP: 'GBP',
+            PLN: 'PLN',
+            MXN: 'MXN',
+        };
+
+        /**
+         * Formats a number as a currency string.
+         * @param {number} amount - The numeric amount.
+         * @param {string} currencyCode - The ISO 4217 currency code (e.g., 'USD').
+         * @returns {string} - The formatted currency string.
+         */
+        function formatCurrency(amount, currencyCode) {
+            const options = {
+                style: 'currency',
+                currency: currencyCode,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            };
+            return new Intl.NumberFormat('en-US', options).format(amount);
+        }
+
+        /**
+         * Performs the compensation calculation based on inputs and exchange rates.
+         */
+        function calculateOffer() {
+            // 1. Get Inputs (OTE and Variable %)
+            const oteBudgetUSD = parseFloat(document.getElementById('oteBudget').value) || 0;
+            const variablePercent = (parseFloat(document.getElementById('variablePercent').value) / 100) || 0;
+
+            // 2. Get Exchange Rates from the (now read-only) rate input fields
+            const exchangeRates = {
+                USD: 1, // USD is the base
+                GBP: parseFloat(document.getElementById('rateGBP').value) || 0,
+                PLN: parseFloat(document.getElementById('ratePLN').value) || 0,
+                MXN: parseFloat(document.getElementById('rateMXN').value) || 0,
+            };
+
+            // Only proceed if rates have been fetched and set (i.e., not 0 or NaN)
+            if (Object.values(exchangeRates).some(rate => isNaN(rate) || rate === 0)) {
+                 // If rates are not yet valid, show zeroes for all calculated fields
+                Object.keys(currencyMap).forEach(currency => {
+                    document.getElementById(`${currency}Base`).textContent = formatCurrency(0, currency);
+                    document.getElementById(`${currency}Variable`).textContent = formatCurrency(0, currency);
+                    document.getElementById(`${currency}Total`).textContent = formatCurrency(0, currency);
+                });
+                return; 
+            }
+
+            // Update displayed rates in the results table
+            document.getElementById('GBP_rate_display').textContent = exchangeRates.GBP.toFixed(4);
+            document.getElementById('PLN_rate_display').textContent = exchangeRates.PLN.toFixed(4);
+            document.getElementById('MXN_rate_display').textContent = exchangeRates.MXN.toFixed(4);
+
+
+            // Guard against division by zero 
+            if (1 + variablePercent === 0) {
+                console.error("Variable percentage is -100%, cannot calculate base salary.");
+                return;
+            }
+
+            // 3. Calculate USD Base and Variable 
+            // Base Salary (USD) = OTE / (1 + Variable %)
+            const baseSalaryUSD = oteBudgetUSD / (1 + variablePercent);
+            
+            // Variable (USD) = Base Salary (USD) * Variable %
+            const variableCompUSD = baseSalaryUSD * variablePercent;
+
+            // Iterate through all currencies
+            Object.keys(currencyMap).forEach(currency => {
+                const rate = exchangeRates[currency];
+                
+                // Annual Base Salary = Base Salary (USD) * Rate
+                const annualBaseSalary = baseSalaryUSD * rate;
+                
+                // Annual Bonus/Commission = Annual Base Salary * Variable %
+                const annualVariableComp = annualBaseSalary * variablePercent;
+                
+                // Total Comp = Base + Variable
+                const totalComp = annualBaseSalary + annualVariableComp;
+
+                // 4. Display results
+                document.getElementById(`${currency}Base`).textContent = formatCurrency(annualBaseSalary, currency);
+                document.getElementById(`${currency}Variable`).textContent = formatCurrency(annualVariableComp, currency);
+                document.getElementById(`${currency}Total`).textContent = formatCurrency(totalComp, currency);
+            });
+        }
+        
+        /**
+         * Simulates an asynchronous fetch call to get live currency exchange rates.
+         * In a real application, you would replace this with a 'fetch' call to a real currency API endpoint.
+         * Example API: https://open.er-api.com/v6/latest/USD
+         */
+        async function fetchLiveRates() {
+            // Using a mock response for demonstration
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const mockRates = {
+                        GBP: 0.7915, 
+                        PLN: 4.0230,
+                        MXN: 16.9250,
+                    };
+                    resolve(mockRates);
+                }, 1500); // 1.5 second delay to simulate API loading
+            });
+            /*
+            // Example of a real fetch call (requires an API key for many services)
+            try {
+                const response = await fetch('YOUR_CURRENCY_API_ENDPOINT'); // Replace with a real API
+                const data = await response.json();
+                // Parse data.rates according to your API's response structure
+                const liveRates = {
+                    GBP: data.rates.GBP,
+                    PLN: data.rates.PLN,
+                    MXN: data.rates.MXN,
+                };
+                return liveRates;
+            } catch (error) {
+                console.error("Error fetching live rates from API:", error);
+                // Fallback to default/mock rates in case of API error
+                return { GBP: 0.79, PLN: 4.00, MXN: 17.00 }; 
+            }
+            */
+        }
+
+
+        // Initialization on page load
+        window.onload = async function() {
+            // Attach event listeners for amendable inputs
+            document.getElementById('oteBudget').addEventListener('input', calculateOffer);
+            document.getElementById('variablePercent').addEventListener('input', calculateOffer);
+
+            // Fetch and apply live rates
+            try {
+                const rates = await fetchLiveRates();
+                document.getElementById('rateGBP').value = rates.GBP.toFixed(4);
+                document.getElementById('ratePLN').value = rates.PLN.toFixed(4);
+                document.getElementById('rateMXN').value = rates.MXN.toFixed(4);
+                
+                // Hide loading message and show rate inputs
+                document.getElementById('rateLoading').classList.add('hidden');
+                document.getElementById('rateInputs').classList.remove('hidden');
+
+                // Trigger calculation using the newly fetched rates
+                calculateOffer();
+
+            } catch (error) {
+                console.error("Failed to fetch live rates:", error);
+                document.getElementById('rateLoading').innerHTML = `<span class="text-red-600">Error loading live rates. Using mock values.</span>`;
+                // If fetching fails, still display the mock values for GBP, PLN, MXN and calculate.
+                document.getElementById('rateGBP').value = "0.79";
+                document.getElementById('ratePLN').value = "4.00";
+                document.getElementById('rateMXN').value = "17.00";
+                document.getElementById('rateLoading').classList.add('hidden');
+                document.getElementById('rateInputs').classList.remove('hidden');
+                calculateOffer();
+            }
+        };
+    </script>
+</body>
+</html>
